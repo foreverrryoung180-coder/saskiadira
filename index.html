@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sistem Pengawasan Pajak Daerah</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="login-mode">
+    <section id="loginScreen" class="login-screen" aria-label="Login sistem">
+      <div class="login-card">
+        <div class="login-brand">
+          <span class="brand-mark">BP</span>
+          <div>
+            <strong>BAPENDA</strong>
+            <small>Sistem Pengawasan Pajak Daerah</small>
+          </div>
+        </div>
+        <h1>Login</h1>
+        <form id="loginForm" class="login-form">
+          <label>
+            Username
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="admin" required />
+          </label>
+          <label>
+            Password
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="admin123" required />
+          </label>
+          <button class="primary" type="submit">Masuk Dashboard</button>
+          <p id="loginMessage" class="login-message" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="brand">
+        <span class="brand-mark">BP</span>
+        <div>
+          <strong>BAPENDA</strong>
+          <small>Sistem Pajak Daerah</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview" type="button">Overview</button>
+        <button class="nav-item" data-view="data" type="button">Pusat Data</button>
+        <button class="nav-item" data-view="risiko" type="button">Analisis Risiko</button>
+        <button class="nav-item" data-view="potensi" type="button">Uji Potensi</button>
+        <button class="nav-item" data-view="nominatif" type="button">Daftar Nominatif</button>
+        <button class="nav-item" data-view="kepatuhan" type="button">Kepatuhan WP</button>
+        <button class="nav-item" data-view="pemeriksaan" type="button">Pemeriksaan</button>
+        <button class="nav-item" data-view="laporan" type="button">Laporan Rekapitulasi</button>
+        <button class="nav-item" data-view="log" type="button">Log Aktivitas</button>
+      </nav>
+    </aside>
+
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Dashboard Pengawasan</p>
+          <h1>Sistem Pengawasan Pajak Daerah</h1>
+        </div>
+        <div class="top-actions">
+          <button id="resetData" class="ghost" type="button">Reset Data</button>
+          <button id="logoutButton" class="danger" type="button">Keluar</button>
+        </div>
+      </header>
+
+      <section class="filters" aria-label="Filter data">
+        <label data-filter-key="search">
+          Cari WP
+          <input id="searchInput" type="search" placeholder="NPWPD atau nama objek pajak" />
+        </label>
+        <label data-filter-key="tax">
+          Jenis Pajak
+          <select id="taxFilter">
+            <option value="all">Semua jenis</option>
+          </select>
+        </label>
+        <label data-filter-key="risk">
+          Risiko
+          <select id="riskFilter">
+            <option value="all">Semua risiko</option>
+            <option value="Tinggi">Tinggi</option>
+            <option value="Sedang">Sedang</option>
+            <option value="Rendah">Rendah</option>
+          </select>
+        </label>
+        <label data-filter-key="year">
+          Tahun Pajak
+          <select id="yearFilter">
+            <option value="all">Semua tahun</option>
+          </select>
+        </label>
+      </section>
+
+      <section id="overview" class="view active">
+        <div class="metric-grid">
+          <article class="metric">
+            <span>Total WP</span>
+            <strong id="mTotalWp">0</strong>
+            <small>Objek pajak terdaftar</small>
+          </article>
+          <article class="metric">
+            <span>WP Nominatif</span>
+            <strong id="mNominatif">0</strong>
+            <small>Perlu klarifikasi</small>
+          </article>
+          <article class="metric">
+            <span>Potensi Selisih</span>
+            <strong id="mSelisih">Rp0</strong>
+            <small>Estimasi pajak kurang bayar</small>
+          </article>
+          <article class="metric">
+            <span>Tunggakan</span>
+            <strong id="mHutang">Rp0</strong>
+            <small>Jumlah hutang aktif</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Peta Risiko</h2>
+              <button class="ghost small" data-view-jump="risiko" type="button">Buka Analisis</button>
+            </div>
+            <div id="riskChart" class="bar-chart" aria-label="Grafik risiko"></div>
+            <div class="sub-chart">
+              <div class="panel-head">
+                <h2>Status Kepatuhan</h2>
+                <button class="ghost small" data-view-jump="kepatuhan" type="button">Buka Kepatuhan</button>
+              </div>
+              <div id="complianceChart" class="donut-panel"></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Prioritas Pengawasan</h2>
+              <button class="ghost small" data-view-jump="nominatif" type="button">Lihat Dafnom</button>
+            </div>
+            <div id="priorityList" class="priority-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="data" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Pusat Data Wajib Pajak</h2>
+            <div class="panel-actions">
+              <label class="inline-file">
+                Import Excel
+                <input id="dataCenterImportFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" />
+              </label>
+              <button id="importDataCenter" class="primary small" type="button">Import Pusat Data</button>
+              <button id="refreshImportedData" class="ghost small" type="button">Refresh Data Import</button>
+            </div>
+          </div>
+          <div id="dataImportWarning" class="import-warning" role="alert" aria-live="polite"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NPWPD</th>
+                  <th>Nama Objek Pajak</th>
+                  <th>Jenis Pajak</th>
+                  <th>Omzet</th>
+                  <th>Pajak</th>
+                  <th>Pajak Lapor</th>
+                  <th>Hutang Pajak</th>
+                  <th>Tanggal Pelunasan</th>
+                  <th>Status Kepatuhan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="wpTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="detail-wp" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="pageDetailTitle">Detail Wajib Pajak</h2>
+              <p class="section-subtitle">Detail tampil langsung di dashboard, termasuk histori pembayaran per tahun.</p>
+            </div>
+            <div class="panel-actions">
+              <label class="compact-filter">
+                Tahun
+                <select id="detailYearFilter">
+                  <option value="all">Semua tahun</option>
+                </select>
+              </label>
+              <button id="downloadDetailPdf" class="primary small" type="button">Download PDF Detail</button>
+              <button id="backToDataCenter" class="ghost small" type="button">Kembali Pusat Data</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-dashboard-grid">
+          <section class="panel">
+            <h2>Informasi WP</h2>
+            <div id="pageDetailInfo" class="detail-grid"></div>
+          </section>
+          <section class="panel">
+            <h2>Hasil Analisis Risiko</h2>
+            <div id="pageRiskSummary" class="case-list"></div>
+          </section>
+          <section class="panel">
+            <h2>Hasil Uji Potensi</h2>
+            <div id="pagePotentialSummary" class="case-list"></div>
+          </section>
+          <section class="panel detail-history-panel">
+            <h2>Histori Pembayaran</h2>
+            <div class="table-wrap">
+              <table class="compact-table">
+                <thead>
+                  <tr>
+                    <th>Bulan</th>
+                    <th>Tahun</th>
+                    <th>Omzet</th>
+                    <th>Pajak</th>
+                    <th>Pajak Lapor</th>
+                    <th>Tanggal Bayar</th>
+                    <th>Status</th>
+                    <th>Hutang</th>
+                  </tr>
+                </thead>
+                <tbody id="pagePaymentHistory"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="risiko" class="view">
+        <div class="workbench risk-workbench">
+          <section class="panel form-panel">
+            <h2>Kertas Kerja Analisis Risiko</h2>
+            <label>
+              Pilih WP
+              <select id="riskWpSelect"></select>
+            </label>
+            <div class="indicator-grid">
+              <label>
+                Tahun Pajak
+                <select id="riskYearSelect"></select>
+              </label>
+              <label>Bulan Tidak Lapor <input id="ind1" type="number" min="0" max="12" value="0" readonly /></label>
+              <label>Bulan Telat Bayar <input id="ind2" type="number" min="0" max="12" value="0" readonly /></label>
+              <label>Pembukuan (Skala 1-5) <input id="ind3" type="number" min="1" max="5" value="3" /></label>
+              <label>Tren Omzet (Skala 1-5) <input id="ind4" type="number" min="1" max="5" value="2" /></label>
+              <label>Data Pembanding (Skala 1-5) <input id="ind5" type="number" min="1" max="5" value="3" /></label>
+              <label>Riwayat Pengawasan (Skala 1-5) <input id="ind6" type="number" min="1" max="5" value="2" /></label>
+            </div>
+            <label>
+              Petugas Analisis
+              <input id="officerInput" type="text" value="Admin Bapenda" />
+            </label>
+            <button id="runRisk" class="primary" type="button">Hitung & Simpan Analisis</button>
+          </section>
+          <section class="panel result-panel">
+            <div class="panel-head">
+              <h2>Hasil Analisis</h2>
+              <button id="downloadRiskWorksheet" class="primary small" type="button">Download PDF Kertas Kerja</button>
+            </div>
+            <div id="riskResult" class="risk-result"></div>
+          </section>
+        </div>
+        <div class="panel worksheet-panel">
+          <div class="panel-head">
+            <h2>Riwayat Kertas Kerja Analisis Risiko</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="risk-history-table">
+              <thead>
+                <tr>
+                  <th>Tanggal Analisis</th>
+                  <th>NPWPD</th>
+                  <th>Nama Objek Pajak</th>
+                  <th>Petugas</th>
+                  <th>Skor Total</th>
+                  <th>Klasifikasi Risiko</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="riskWorksheetTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="potensi" class="view">
+        <div class="workbench">
+          <section class="panel form-panel">
+            <h2>Uji Potensi Pajak</h2>
+            <label>
+              Pilih WP
+              <select id="potentialWpSelect"></select>
+            </label>
+            <div class="indicator-grid">
+              <label>
+                Bulan Uji
+                <select id="potentialCalcMonth">
+                  <option>Januari</option>
+                  <option>Februari</option>
+                  <option>Maret</option>
+                  <option>April</option>
+                  <option>Mei</option>
+                  <option>Juni</option>
+                  <option>Juli</option>
+                  <option>Agustus</option>
+                  <option>September</option>
+                  <option>Oktober</option>
+                  <option>November</option>
+                  <option>Desember</option>
+                </select>
+              </label>
+              <label>
+                Tahun Uji
+                <select id="potentialCalcYear"></select>
+              </label>
+              <label>Konsumen / Hari <input id="dailyCustomers" type="number" min="0" value="120" /></label>
+              <label>Bayar Minimal <input id="minPayment" type="number" min="0" value="85000" /></label>
+              <label>Hari Aktif / Bulan <input id="activeDays" type="number" min="0" max="31" value="26" /></label>
+              <label>Tarif Pajak (%) <input id="taxRate" type="number" min="1" max="35" value="10" /></label>
+            </div>
+            <button id="runPotential" class="primary" type="button">Hitung Potensi</button>
+          </section>
+          <section class="panel result-panel">
+            <h2>Hasil Uji Potensi</h2>
+            <div id="potentialResult" class="risk-result"></div>
+          </section>
+        </div>
+        <div class="panel worksheet-panel">
+          <div class="panel-head">
+            <h2>Riwayat Uji Potensi</h2>
+            <div class="panel-actions">
+              <label class="compact-filter">
+                Bulan
+                <select id="potentialMonthFilter">
+                  <option value="all">Semua bulan</option>
+                  <option>Januari</option>
+                  <option>Februari</option>
+                  <option>Maret</option>
+                  <option>April</option>
+                  <option>Mei</option>
+                  <option>Juni</option>
+                  <option>Juli</option>
+                  <option>Agustus</option>
+                  <option>September</option>
+                  <option>Oktober</option>
+                  <option>November</option>
+                  <option>Desember</option>
+                </select>
+              </label>
+              <label class="compact-filter">
+                Tahun
+                <select id="potentialYearFilter">
+                  <option value="all">Semua tahun</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div id="potentialHistory" class="case-list"></div>
+        </div>
+      </section>
+
+      <section id="nominatif" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Daftar Nominatif</h2>
+            <div class="panel-actions">
+              <label class="compact-filter">
+                Tahun DAFNOM
+                <select id="nominatifYearFilter">
+                  <option value="all">Semua tahun</option>
+                </select>
+              </label>
+              <button id="generateNominatif" class="primary small" type="button">Evaluasi 3 Kriteria</button>
+            </div>
+          </div>
+          <div id="nominatifList" class="case-list"></div>
+        </div>
+      </section>
+
+      <section id="kepatuhan" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Kepatuhan Wajib Pajak</h2>
+              <p class="section-subtitle">Patuh, Nominatif, dan Pemeriksaan ditentukan dari selisih pajak, ketepatan bayar, hutang, dan respons WP.</p>
+            </div>
+            <div class="panel-actions">
+              <button id="checkCompliance" class="primary small" type="button">Cek Kepatuhan Otomatis</button>
+              <button id="updateCompliance" class="ghost small" type="button">Update Status</button>
+              <button id="viewComplianceDetail" class="ghost small" type="button">Lihat Detail WP</button>
+            </div>
+          </div>
+          <div class="compliance-controls">
+            <label>
+              NPWPD
+              <select id="complianceWpSelect"></select>
+            </label>
+            <label>
+              Status Kepatuhan
+              <select id="complianceStatusSelect">
+                <option value="Patuh">WP Patuh</option>
+                <option value="Monitoring">WP Monitoring</option>
+                <option value="Nominatif">WP Nominatif</option>
+                <option value="Pemeriksaan">WP Pemeriksaan</option>
+              </select>
+            </label>
+            <label>
+              Respons WP
+              <select id="complianceResponseSelect">
+                <option value="Belum Klarifikasi">Belum Klarifikasi</option>
+                <option value="Bayar">Mengakui selisih dan bayar</option>
+                <option value="Tidak Bayar">Tidak mengakui / tidak bayar</option>
+                <option value="Monitoring">Klarifikasi cukup, lanjut monitoring</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel compliance-filter-panel">
+          <div class="panel-head">
+            <h2>Filter Rekap Kepatuhan</h2>
+            <label class="compact-filter">
+              Kategori WP
+              <select id="complianceCategoryFilter">
+                <option value="all">Semua kategori</option>
+                <option value="Patuh">WP Patuh</option>
+                <option value="Monitoring">WP Monitoring</option>
+                <option value="Nominatif">WP Nominatif</option>
+                <option value="Pemeriksaan">WP Pemeriksaan</option>
+              </select>
+            </label>
+          </div>
+          <div class="compliance-recap-row">
+            <button class="compliance-recap-card" type="button" data-compliance-filter="Patuh">
+              <span>WP Patuh</span>
+              <strong id="countPatuh">0</strong>
+              <small>Risiko rendah, tepat bayar, atau lunas</small>
+            </button>
+            <button class="compliance-recap-card" type="button" data-compliance-filter="Monitoring">
+              <span>WP Monitoring</span>
+              <strong id="countMonitoring">0</strong>
+              <small>Tidak memenuhi 3 kriteria pengawasan</small>
+            </button>
+            <button class="compliance-recap-card" type="button" data-compliance-filter="Nominatif">
+              <span>WP Nominatif</span>
+              <strong id="countNominatif">0</strong>
+              <small>Risiko/potensi/hutang perlu klarifikasi</small>
+            </button>
+            <button class="compliance-recap-card" type="button" data-compliance-filter="Pemeriksaan">
+              <span>WP Pemeriksaan</span>
+              <strong id="countPemeriksaan">0</strong>
+              <small>Tidak bayar/tidak hadir/lanjut pemeriksaan</small>
+            </button>
+          </div>
+        </div>
+
+        <section class="panel compliance-list-panel">
+          <div class="panel-head">
+            <h2 id="complianceActiveTitle">Semua Kategori</h2>
+            <span id="complianceActiveCount" class="badge risk-Sedang">0</span>
+          </div>
+          <div id="complianceActiveList" class="case-list compliance-active-list"></div>
+        </section>
+      </section>
+
+      <section id="pemeriksaan" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Rekomendasi Pemeriksaan</h2>
+            <div class="panel-actions">
+              <button id="downloadAuditPdfAll" class="ghost small" type="button">Download Rekap PDF</button>
+            </div>
+          </div>
+          <div id="auditList" class="case-list"></div>
+        </div>
+      </section>
+
+      <section id="laporan" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Laporan Rekapitulasi</h2>
+              <p class="section-subtitle">Laporan siap pakai untuk analisis risiko, uji potensi, daftar nominatif, dan kepatuhan WP.</p>
+            </div>
+            <div class="panel-actions">
+              <button id="downloadReportExcel" class="primary small" type="button">Download Excel Rekap</button>
+              <button id="downloadReportPdf" class="ghost small" type="button">Download PDF Rekap</button>
+            </div>
+          </div>
+          <div class="report-filters">
+            <label>
+              Jenis Rekap
+              <select id="reportType">
+                <option value="risk">Rekap Analisis Risiko</option>
+                <option value="potential">Rekap Uji Potensi</option>
+                <option value="nominatif">Rekap Daftar Nominatif</option>
+                <option value="compliance">Rekap Kepatuhan</option>
+                <option value="audit">Rekap Pemeriksaan</option>
+              </select>
+            </label>
+            <label>
+              Bulan
+              <select id="reportMonth">
+                <option value="all">Semua bulan</option>
+                <option>Januari</option>
+                <option>Februari</option>
+                <option>Maret</option>
+                <option>April</option>
+                <option>Mei</option>
+                <option>Juni</option>
+                <option>Juli</option>
+                <option>Agustus</option>
+                <option>September</option>
+                <option>Oktober</option>
+                <option>November</option>
+                <option>Desember</option>
+              </select>
+            </label>
+            <label>
+              Tahun
+              <select id="reportYear">
+                <option value="all">Semua tahun</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <section class="panel report-panel">
+          <div class="panel-head">
+            <h2 id="activeReportTitle">Rekap Analisis Risiko</h2>
+            <span id="activeReportCount" class="badge risk-Sedang">0</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="activeReportHead"></thead>
+              <tbody id="activeReportBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="log" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Log Aktivitas</h2>
+            <button id="clearLog" class="ghost small" type="button">Bersihkan Log</button>
+          </div>
+          <div id="logList" class="timeline"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="detailModal" class="modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Detail Wajib Pajak</p>
+            <h2 id="detailTitle">Detail WP</h2>
+          </div>
+          <button class="ghost small" type="button" data-close-modal>Tutup</button>
+        </div>
+        <div id="detailBody" class="detail-grid"></div>
+      </section>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
